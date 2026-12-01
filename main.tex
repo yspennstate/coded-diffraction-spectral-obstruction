@@ -1,0 +1,377 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,microtype,placeins}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ii}{\mathrm{i}}
+
+\title[Localized-signal obstruction for coded diffraction]{A localized-signal obstruction to spectral universality for coded diffraction}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yspennstate@gmail.com}
+\subjclass[2020]{62H12, 60B20, 94A12, 15B52}
+\keywords{coded diffraction patterns, spectral estimation, phase retrieval, Haar sensing, universality obstruction, localized signals}
+
+\begin{document}
+
+\begin{abstract}
+We analyze a spectral estimator for phase retrieval from $L$ independent random phase-modulated Fourier masks applied to a localized signal $\beta = a e_0 + b e_1$ ($a, b > 0$, $a^2 + b^2 = 1$) in $\mathbb{C}^p$. With bounded Lipschitz clipping $T(q) = \min(q, 2)$, we prove that the squared overlap $\rho(X)$ of every leading eigenvector tends to $0$ in probability as $p \to \infty$ for every fixed mask count $L \ge 1$ and whenever $L = o(\log p)$, while $\lambda_{\max}(M(X)) \to 1 + 2 a b$. In contrast, whenever $L / \log p \to \infty$, $\rho(X) \to \frac{1}{2} + a b$ and $\lambda_{\max}(M(X)) \to 1 + a b$. For a Haar orthonormal sensing matrix $X_H$ with identical Gram matrix $X_H^* X_H = X^* X = L I_p$, we prove $\mathbb{P}(\rho(X_H) \ge 4/5) \to 1$ for every fixed $L \ge 10^6$, proving that singular values alone cannot govern worst-case deterministic-signal spectral risk.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+In high-dimensional phase retrieval, one seeks to recover a unit vector $\beta \in \C^p$ from phaseless measurements $|(Z \beta)_i|^2$ ($1 \le i \le m$). A prominent structured design is the coded diffraction pattern (CDP) model~\cite{cdp,wf,gross}, obtained by stacking $L$ discrete Fourier transforms modulated by independent diagonal phase masks: for $p \ge 3$ (with cyclic coordinate indices $0, \dots, p - 1$), let
+\[
+(F_p)_{kj} = p^{-1/2} e^{-2\pi \ii k j / p}, \qquad D_\ell = \diag(d_{\ell 0}, \dots, d_{\ell, p - 1}), \qquad
+X = \begin{bmatrix} F_p D_1 \\ \vdots \\ F_p D_L \end{bmatrix},
+\]
+where $m = L p$ and all mask phases $d_{\ell j}$ are independent and uniform on the unit circle. Fix positive real amplitudes $a, b > 0$ with $a^2 + b^2 = 1$, and consider the two-coordinate localized signal $\beta = a e_0 + b e_1$. For any $m \times p$ sensing matrix $Z$, define the rescaled intensities, clipped preprocessing function, and spectral matrix by
+\begin{equation}\label{eq:model}
+q_i(Z) = p |(Z \beta)_i|^2, \qquad T(q) = \min\{q, 2\}, \qquad M(Z) = \frac{1}{L} Z^* \diag\bigl(T(q_i(Z))\bigr) Z.
+\end{equation}
+For any unit leading eigenvector $v(Z)$ of $M(Z)$, let $\rho(Z) = |\beta^* v(Z)|^2$ be its squared overlap and $R(Z) = \|v(Z) v(Z)^* - \beta \beta^*\|_F^2 = 2(1 - \rho(Z))$ its projector risk.
+
+Maleki et al.~\cite[Section~4.5.3, p.~30]{survey} highlighted the problem of proving high-dimensional asymptotic risk characterizations for spectral estimators under semirandom designs such as coded diffraction. Exact Haar column-orthonormal spectral formulas were established by Dudeja, Bakhshizadeh, Ma, and Maleki~\cite[Theorem~1 and Propositions~1--2]{haar} (under an absolutely continuous trimmed-amplitude assumption) and predicted for CDP via expectation propagation by Ma et al.~\cite{ep}. Related spectral and message-passing universality results cover Gaussian sensing~\cite{mm,luo} as well as finite-iteration message passing under a Gaussian signal prior~\cite{linearized} or Gaussian initialization~\cite{dls}. Meanwhile, Krahmer and Liu~\cite{kl}, Krahmer and St\"oger~\cite{ks}, and Dudeja and Bakhshizadeh~\cite{linearized} observed that unit-modulus masks suffer coordinate-basis ambiguities and cannot satisfy worst-case universality. In a different direction, convex and nonconvex coded-diffraction recovery guarantees either require non-unit-modulus amplitude moments~\cite{cdp,wf,gross} or require logarithmically many masks~\cite{huangli,caistability,huangwang}. However, those observations do not by themselves establish whether the spectral estimator~\eqref{eq:model} loses all overlap at every fixed mask count $L$, nor do they separate CDP from a Haar matrix with identical singular values under the exact same bounded Lipschitz preprocessing $T(q) = \min(q, 2)$ (whose clipping atom lies outside~\cite[Assumption~1]{haar}). Here we prove both an exact sharp phase transition at $\log p$ masks for $\beta = a e_0 + b e_1$ and a self-contained matched-Gram separation from Haar sensing.
+
+\begin{theorem}[Coded Fourier overlap transition]\label{thm:cdp}
+Fix real numbers $a, b > 0$ with $a^2 + b^2 = 1$ and set $\beta = a e_0 + b e_1$.
+\begin{enumerate}
+\item For every fixed integer $L \ge 1$, and more generally for every integer sequence $2 \le L = L(p) = o(\log p)$, as $p \to \infty$,
+\begin{equation}\label{eq:cdplimit}
+\lambda_{\max}(M(X)) \longrightarrow 1 + 2 a b, \qquad \rho(X) \longrightarrow 0
+\end{equation}
+in probability, uniformly over every choice of unit leading eigenvector $v(X)$.
+\item Conversely, whenever $L / \log p \to \infty$,
+\begin{equation}\label{eq:manymasks}
+\lambda_{\max}(M(X)) \longrightarrow 1 + a b, \qquad \rho(X) \longrightarrow \frac{1}{2} + a b
+\end{equation}
+in probability (in particular $\rho(X) \to 1$ when $a = b = 2^{-1/2}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Matched-Gram separation from Haar sensing]\label{thm:separation}
+Fix any integer $L \ge 10^6$. Let $U$ be a Haar-distributed $m \times p$ complex matrix with orthonormal columns ($m = L p$), and set $X_H = \sqrt{L}\, U$. Then $X^* X = X_H^* X_H = L I_p$ identically, yet for $\beta = a e_0 + b e_1$ and the preprocessing~\eqref{eq:model}, as $p \to \infty$,
+\[
+\rho(X) \longrightarrow 0 \quad \text{in probability,} \qquad \Prob\bigl\{\rho(X_H) \ge 4 / 5\bigr\} \longrightarrow 1,
+\]
+and hence $R(X) \to 2$ while $\Prob\{R(X_H) \le 2 / 5\} \to 1$.
+\end{theorem}
+
+Intuitively, why does coded diffraction collapse completely to zero overlap at every fixed mask count $L$ even though the population matrix $\E M(X) = I_p + a b (e_0 e_1^* + e_1 e_0^*)$ has a clean spike at $(e_0 + e_1) / \sqrt{2}$ with eigenvalue $1 + a b$? Because $\beta$ is supported on two adjacent sites, Fourier orthogonality transforms $M(X)$ identically into $I_p + a b A$, where $A$ is the Hermitian adjacency matrix of the $p$-cycle with edge weights $w_j$ of modulus at most $1$ and $w_0 = 1$ (Section~\ref{sec:cycle}). Whenever $L = o(\log p)$, a rare coherent interval of $k$ consecutive coordinates far from $\{0, 1\}$ aligns across all $L$ masks with probability $(\varepsilon / \pi)^{k L}$, creating a spurious path eigenvector whose eigenvalue approaches $1 + 2 a b > 1 + a b$ and drains all weight away from $\{0, 1\}$ (Figure~\ref{fig:cycle}). By contrast, Haar sensing spreads $\beta$ uniformly across all $m$ measurements, creating an exponentially concentrating signal spike $\alpha = 2 - 4 e^{-2}$ separated from the bulk $\mu = 1 - e^{-2}$ by a gap $g = 1 - 3 e^{-2} > 1/2$, forcing squared overlap above $4/5$ at fixed $L \ge 10^6$. Note that Theorem~\ref{thm:separation} is an obstruction to unrestricted all-signal singular-spectrum universality; it neither rules out nor establishes universality under a Gaussian signal prior or delocalization assumptions. Table~\ref{tab:notation} collects the main symbols.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of notation.}
+\label{tab:notation}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{.26\textwidth}p{.68\textwidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$p, L, m$ & Signal dimension $p \ge 3$, mask count $L \ge 1$, and sample size $m = L p$ \\
+$\beta, a, b$ & Localized unit signal $a e_0 + b e_1$ ($a, b > 0$, $a^2 + b^2 = 1$) \\
+$F_p, D_\ell, d_{\ell j}$ & Unitary DFT, diagonal phase mask, and independent uniform unit-circle phases \\
+$X, U, X_H$ & Stacked coded Fourier design, Haar orthonormal $m \times p$ frame, and $\sqrt{L}\, U$ \\
+$q_i(Z), T(q), M(Z)$ & Rescaled intensity $p |(Z \beta)_i|^2$, clipping $\min(q, 2)$, and spectral matrix~\eqref{eq:model} \\
+$v(Z), \rho(Z), R(Z)$ & Leading unit eigenvector, squared overlap $|\beta^* v(Z)|^2$, and projector risk $2(1 - \rho)$ \\
+$\gamma_\ell, w_j, A$ & Signal phase $d_{\ell 0} \overline{d_{\ell 1}}$, cycle edge weights~\eqref{eq:cycle}, and weighted cycle matrix $A$ \\
+$D, B_L(t), d_{k, \varepsilon}$ & Boundary edge deficit $\min(1 - |w_{p - 1}|, 1 - |w_1|)$, tail bound~\eqref{eq:deficittail}, and defect~\eqref{eq:finitebound} \\
+$W, \alpha_m, \mu_h, g$ & Clipped Haar weights, signal diagonal, conditional bulk mean, and gap $1 - 3 e^{-2}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Weighted cycle representation and proof of Theorem~\ref{thm:cdp}}\label{sec:cycle}
+
+Set $\gamma_\ell = d_{\ell 0} \overline{d_{\ell 1}}$. Expanding $p |(F_p D_\ell \beta)_k|^2 = |a d_{\ell 0} + b d_{\ell 1} e^{-2\pi \ii k / p}|^2$ gives
+\begin{equation}\label{eq:q}
+p |(F_p D_\ell \beta)_k|^2 = 1 + a b\bigl(\gamma_\ell e^{2\pi \ii k / p} + \overline{\gamma_\ell} e^{-2\pi \ii k / p}\bigr) \in [0, 2],
+\end{equation}
+because $2 a b \le a^2 + b^2 = 1$. Thus clipping $T(q) = \min(q, 2)$ is completely inactive on $X$. Inverse discrete Fourier transformation converts multiplication by $e^{\pm 2\pi \ii k / p}$ into the cyclic shift matrices, so for every $p \ge 3$ (excluding $p = 2$, where the two harmonics alias),
+\begin{equation}\label{eq:cycle}
+M(X) = I_p + a b A, \qquad A_{j, j + 1} = w_j = \frac{1}{L} \sum_{\ell = 1}^L \gamma_\ell \overline{d_{\ell j}} d_{\ell, j + 1}, \qquad A_{j + 1, j} = \overline{w_j},
+\end{equation}
+with cyclic subscripts modulo $p$ and all other entries zero. In particular,
+\begin{equation}\label{eq:weights}
+w_0 = 1, \qquad |w_j| \le 1 \quad (0 \le j < p), \qquad \lambda_{\max}(A) \le 2,
+\end{equation}
+where the last inequality follows from $2 |z_j z_{j + 1}| \le |z_j|^2 + |z_{j + 1}|^2$.
+
+\begin{lemma}[Coherent interval lower bound]\label{lem:interval}
+For integers $L \ge 1$, $2 \le k \le p - 2$, and $0 < \varepsilon < \pi / 4$, let $N = \lfloor (p - 2) / k \rfloor$. Then
+\begin{equation}\label{eq:intervalprob}
+\Prob\Bigl\{\lambda_{\max}(A) < 2 \cos\frac{\pi}{k + 1} \cos(2\varepsilon)\Bigr\} \le \exp\bigl(-N (\varepsilon / \pi)^{k L}\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Condition on $\{d_{\ell 0}, d_{\ell 1} : 1 \le \ell \le L\}$ and pick $\alpha_\ell \in \R$ with $\gamma_\ell = e^{\ii \alpha_\ell}$. Partition $\{2, \dots, p - 1\}$ into $N$ disjoint blocks of $k$ consecutive coordinates. On a block $\{s, s + 1, \dots, s + k - 1\}$, require that $\arg(d_{\ell, s + r})$ lie within $\varepsilon$ of $-r \alpha_\ell$ modulo $2\pi$ for every $0 \le r < k$ and every $1 \le \ell \le L$. Each block succeeds independently with conditional probability $q_0 = (\varepsilon / \pi)^{k L}$. On a successful block, every internal edge $w_{s + r}$ ($0 \le r \le k - 2$) has summands of angle within $2\varepsilon$ of $0$, so $\operatorname{Re}(w_{s + r}) \ge \cos(2\varepsilon)$. Testing the unit sine vector $u_{s + r} = \sqrt{2 / (k + 1)} \sin((r + 1)\pi / (k + 1))$ supported on that block gives $u^* A u \ge 2 \cos(\pi / (k + 1)) \cos(2\varepsilon)$. Thus the conditional failure probability is $(1 - q_0)^N \le e^{-N q_0}$, which does not depend on the conditioned phases and hence holds unconditionally.
+\end{proof}
+
+\begin{lemma}[Support mass from boundary edge deficits]\label{lem:mass}
+For any unit leading eigenvector $v$ of $A$, set $D = \min\{1 - |w_{p - 1}|, 1 - |w_1|\}$. Then
+\begin{equation}\label{eq:mass}
+2 - \lambda_{\max}(A) \ge \sum_{j = 0}^{p - 1} (1 - |w_j|)\bigl(|v_j|^2 + |v_{j + 1}|^2\bigr) \ge D\bigl(|v_0|^2 + |v_1|^2\bigr).
+\end{equation}
+Moreover, for every $L \ge 2$ and $0 < t < 1$,
+\begin{equation}\label{eq:deficittail}
+\Prob\{D \le t\} \le B_L(t) := \min\Bigl\{1,\; \sqrt{2}\, L \sqrt{t},\; \frac{2}{L(1 - t)^2}\Bigr\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Summing $|v_j|^2 + |v_{j + 1}|^2 - 2\operatorname{Re}(\overline{v_j} w_j v_{j + 1}) \ge (1 - |w_j|)(|v_j|^2 + |v_{j + 1}|^2)$ over $j = 0, \dots, p - 1$ gives~\eqref{eq:mass}. Conditional on the signal phases $\{d_{\ell 0}, d_{\ell 1}\}$, each of $w_1$ and $w_{p - 1}$ is marginally an average $\bar{z} = L^{-1} \sum_{\ell = 1}^L z_\ell$ of $L$ independent uniform unit-circle phases (joint independence of $w_1$ and $w_{p - 1}$ is not needed). The identity $L^2(1 - |\bar{z}|^2) = \sum_{r < s} |z_r - z_s|^2$ implies that $1 - |\bar{z}| \le t$ forces $|z_1 - z_2| \le L \sqrt{2 t}$, an event of probability $\frac{2}{\pi} \arcsin(\min\{1, L \sqrt{t / 2}\}) \le L \sqrt{t / 2}$ (using $\arcsin x \le \pi x / 2$); a union bound over $w_1, w_{p - 1}$ gives $\sqrt{2}\, L \sqrt{t}$. Meanwhile $\E|\bar{z}|^2 = 1 / L$, so Markov's inequality and a union bound give $2 / (L(1 - t)^2)$, proving~\eqref{eq:deficittail}.
+\end{proof}
+
+Putting $d_{k, \varepsilon} = 2\bigl(1 - \cos(\frac{\pi}{k + 1})\cos(2\varepsilon)\bigr)$ and noting $|\beta^* v|^2 \le |v_0|^2 + |v_1|^2$, Lemmas~\ref{lem:interval} and~\ref{lem:mass} combine into the finite-$p$ overlap bound
+\begin{equation}\label{eq:finitebound}
+\Prob\bigl\{\rho(X) > d_{k, \varepsilon} / t\bigr\} \le \exp\bigl(-\lfloor (p - 2) / k \rfloor (\varepsilon / \pi)^{k L}\bigr) + B_L(t)
+\end{equation}
+for all $L \ge 2$, $2 \le k \le p - 2$, $0 < \varepsilon < \pi / 4$, and $0 < t < 1$. Figure~\ref{fig:cycle} illustrates a realized weighted cycle and its leading coherent path.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_weighted_cycle_and_coherent_interval.pdf}
+\caption{Realized weighted cycle $A$ for $p = 256$, $L = 2$, $a = \sqrt{3}/2$, $b = 1/2$. (a) Cycle edges colored by $|w_j|$, highlighting $w_0 = 1$ (orange) and the strongest eight-vertex path (green). (b) Edge magnitudes $|w_j|$. (c) Leading eigenvector mass $|v_j|^2$, concentrated on the coherent interval rather than on $\{0, 1\}$.}
+\label{fig:cycle}
+\end{figure}
+
+\begin{proposition}[Population matrix and large-mask concentration]\label{prop:population}
+For every $p \ge 3$ and $L \ge 1$,
+\begin{equation}\label{eq:population}
+\E M(X) = I_p + a b(e_0 e_1^* + e_1 e_0^*), \qquad \E\|M(X) - \E M(X)\|_F^2 = \frac{2 a^2 b^2(p - 1)}{L}.
+\end{equation}
+Moreover, for every $s > 0$,
+\begin{equation}\label{eq:largemask}
+\Prob\Bigl\{\bigl|\rho(X) - (1/2 + a b)\bigr| > 2\sqrt{s}\Bigr\} \le 4(p - 1) e^{-L s^2 / 4}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For every $j \ne 0$, $w_j$ is an average of $L$ independent mean-zero unit phases, so $\E w_j = 0$ and $\E|w_j|^2 = 1 / L$, proving~\eqref{eq:population}. For each centered coordinate in $[-1, 1]$, $\E e^{\theta Y} \le \cosh\theta \le e^{\theta^2 / 2}$; applying Hoeffding's bound to $\operatorname{Re}(w_j)$ and $\operatorname{Im}(w_j)$ at threshold $s / \sqrt{2}$ and union-bounding over $j \ne 0$ gives $\Prob\{\max_{j \ne 0} |w_j| > s\} \le 4(p - 1) e^{-L s^2 / 4}$. On the complementary event, $\|M(X) - \E M(X)\|_\op \le 2 a b s$ by Gershgorin's bound. The population matrix $\E M(X)$ has leading eigenvector $u = (e_0 + e_1) / \sqrt{2}$ with eigenvalue $1 + a b$ and spectral gap $a b$. Comparing Rayleigh quotients of $u$ and any leading unit eigenvector $v$ of $M(X)$ gives $a b(1 - |u^* v|^2) \le 2\|M(X) - \E M(X)\|_\op \le 4 a b s$, whence $\|v v^* - u u^*\|_\op = \sqrt{1 - |u^* v|^2} \le 2\sqrt{s}$ and $\bigl||\beta^* v|^2 - |\beta^* u|^2\bigr| \le 2\sqrt{s}$ with $|\beta^* u|^2 = (a + b)^2 / 2 = \frac{1}{2} + a b$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cdp}]
+If $L = 1$, $M(X) = D_1^* F_p^* \diag(q_k) F_p D_1$ has a unique largest diagonal entry $q_k$ almost surely, so its unit leading eigenvector has flat coordinate magnitudes $|v_j| = p^{-1/2}$ and $\rho(X) \le (a + b)^2 / p \to 0$, while $\lambda_{\max}(M(X)) \to 1 + 2 a b$ by~\eqref{eq:q} and~\eqref{eq:weights}. For fixed $L \ge 2$, pick $t$ small to make $B_L(t)$ small, then choose $k$ large and $\varepsilon$ small so $d_{k, \varepsilon} / t$ is small, and let $p \to \infty$ in~\eqref{eq:intervalprob} and~\eqref{eq:finitebound}. For $2 \le L = o(\log p)$, set $r = (\log p) / L \to \infty$, $k = \lfloor r^{1/3} \rfloor$, and $\varepsilon = e^{-r^{1/3}}$: then $k L \log(\pi / \varepsilon) = o(\log p)$, so the exponential term in~\eqref{eq:finitebound} vanishes, while $B_L(t) \le \min\{\sqrt{2}\, L \sqrt{t}, 8 / L\} \le \sqrt{8\sqrt{2}}\, t^{1/4}$ uniformly in $L$ for $t \le 1/2$, establishing~\eqref{eq:cdplimit}.
+
+Finally, if $L / \log p \to \infty$, taking $s = (\log p / L)^{1/4} \to 0$ gives $L s^2 / \log p = \sqrt{L / \log p} \to \infty$ in Proposition~\ref{prop:population}, proving~\eqref{eq:manymasks} (together with $|\lambda_{\max}(M(X)) - (1 + a b)| \le 2 a b s \to 0$).
+\end{proof}
+
+Notice that $\beta = a e_0 + b e_1$ and $\widetilde{\beta} = b e_0 + a e_1$ yield identical intensities~\eqref{eq:q} for every $L$, yet their midpoint $(e_0 + e_1) / \sqrt{2}$ has overlap $1/2 + a b > 1/2$; hence exact ambiguity alone does not force $\rho(X) \to 0$—the coherent-interval mechanism is essential. Moreover, Theorem~\ref{thm:cdp} shows that the iterated limits fail to commute: $\lim_{L \to \infty}\lim_{p \to \infty} \rho(X) = 0 \ne \frac{1}{2} + a b = \lim_{p \to \infty}\lim_{L \to \infty} \rho(X)$ (Figure~\ref{fig:transition}).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_phase_transition_overlap_and_edge.pdf}
+\caption{Monte Carlo sample means ($\pm 1$ standard error; 40 trials per pair across 35 $(p, L)$ pairs, $32 \le p \le 512$, $1 \le L \le 64$, $a = \sqrt{3}/2$, $b = 1/2$) illustrating the transition between the fixed-$L$ regime ($\lambda_{\max} \to 1 + 2 a b$, $\rho \to 0$, dashed) and the large-mask regime ($\lambda_{\max} \to 1 + a b$, $\rho \to 1/2 + a b$, dotted), plotted against (a)--(b) $p$ and (c)--(d) $L / \log p$.}
+\label{fig:transition}
+\end{figure}
+
+\section{Self-contained Haar comparison and proof of Theorem~\ref{thm:separation}}\label{sec:haar}
+
+Because $T(q) = \min(q, 2)$ creates an atom of mass $e^{-2}$ at $2$ in the limiting Haar intensity law, we prove Theorem~\ref{thm:separation} directly via elementary spherical concentration rather than invoking~\cite[Theorem~1]{haar} outside its continuity hypothesis.
+
+\begin{lemma}[Spherical quadratic and linear tails]\label{lem:sphere}
+Let $z$ be uniform on the complex unit sphere in $\C^d$, let $0 \le H \le 2 I_d$ be Hermitian with $\nu = \tr(H) / d$, and let $r \in \C^d$ satisfy $\|r\| \le 2$. Then for $0 < t \le 2$,
+\begin{equation}\label{eq:spheretail}
+\Prob\bigl\{|z^* H z - \nu| \ge t\bigr\} \le 3 e^{-d t^2 / 64}, \qquad
+\Prob\bigl\{|z^* r| \ge t\bigr\} \le e^{-(d - 1) t^2 / 4} \quad (d \ge 2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Diagonalizing $H$, write $z = g / \|g\|$ where $g \sim \mathcal{CN}(0, I_d)$, so $E_i = |g_i|^2$ are i.i.d.\ $\operatorname{Exp}(1)$ variables with sum $S = \sum_{i = 1}^d E_i$. Put $c_i = \lambda_i(H) - \nu$; then $\sum c_i = 0$, $|c_i| \le 2$, and $\sum c_i^2 \le 4 d$. On $\{S \ge d / 2\}$, $|z^* H z - \nu| \ge t$ implies $|\sum c_i(E_i - 1)| \ge t d / 2$. Since $-x - \log(1 - x) \le x^2$ for $|x| \le 1/2$, we have $\log \E e^{s \sum c_i(E_i - 1)} \le 4 d s^2$ for $|s| \le 1/4$; setting $s = \pm t / 16$ gives a two-sided tail at most $2 e^{-d t^2 / 64}$. Meanwhile Markov's inequality on $e^{-S}$ yields $\Prob\{S < d / 2\} \le e^{d / 2} 2^{-d} \le e^{-d / 8} \le e^{-d t^2 / 64}$, proving the first bound. For the second, unitary invariance makes $|z^* r|^2 / \|r\|^2$ follow $\operatorname{Beta}(1, d - 1)$, with tail $(1 - u)^{d - 1} \le e^{-(d - 1) u}$ on $[0, 1]$; substituting $u = t^2 / \|r\|^2 \ge t^2 / 4$ completes the proof.
+\end{proof}
+
+\begin{lemma}[Uniform frame compression]\label{lem:compression}
+Let $V$ be a uniform complex orthonormal $k$-frame in $\C^d$ ($d \ge 2$), $0 \le H \le 2 I_d$ with $\nu = \tr(H) / d$, and $\|r\| \le 2$. For $0 < \eta \le 1$,
+\begin{align}
+\Prob\bigl\{\|V^* H V - \nu I_k\|_\op > \eta\bigr\} &\le 3 \exp\bigl(2 k \log 9 - d \eta^2 / 256\bigr), \label{eq:compress} \\
+\Prob\bigl\{\|V^* r\| > \eta\bigr\} &\le \exp\bigl(2 k \log 5 - (d - 1) \eta^2 / 16\bigr). \label{eq:cross}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+A volumetric covering bound on the unit sphere in $\R^{2 k} \cong \C^k$ gives an $\epsilon$-net of cardinality at most $(1 + 2 / \epsilon)^{2 k}$. On a $1/4$-net $\mathcal{N}_{1/4}$ ($|\mathcal{N}_{1/4}| \le 9^{2 k}$), any Hermitian matrix $B$ satisfies $\|B\|_\op \le 2 \max_{z \in \mathcal{N}_{1/4}} |z^* B z|$; on a $1/2$-net $\mathcal{N}_{1/2}$ ($|\mathcal{N}_{1/2}| \le 5^{2 k}$), $\|w\| \le 2 \max_{z \in \mathcal{N}_{1/2}} |z^* w|$. Since $V z$ is uniform on the unit sphere of $\C^d$ for each fixed $z$, union-bounding Lemma~\ref{lem:sphere} at $t = \eta / 2$ yields~\eqref{eq:compress}--\eqref{eq:cross}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:separation}]
+Unitarity of $F_p D_\ell$ and $U^* U = I_p$ give $X^* X = X_H^* X_H = L I_p$, and $\rho(X) \to 0$ is Theorem~\ref{thm:cdp}. By right unitary invariance of $U$, we may rotate coordinates so that $\beta = e_0$, writing $U = [h, V]$. Conditional on the first column $h$, $V$ is a uniform orthonormal $(p - 1)$-frame in $h^\perp \cong \C^{m - 1}$. Because $q_i(X_H) = p L |h_i|^2 = m |h_i|^2$, setting $W = \diag(T(m |h_i|^2))$, $P = I_m - h h^*$, $\alpha_m = h^* W h$, and $\mu_h = (\tr W - \alpha_m) / (m - 1)$ yields
+\[
+M(X_H) = \begin{bmatrix} \alpha_m & b_m^* \\ b_m & C_m \end{bmatrix}, \qquad b_m = V^* W h, \qquad C_m = V^* W V.
+\]
+On $h^\perp$, $0 \le P W P \le 2 I$ has mean eigenvalue $\mu_h$ and $\|P W h\| \le 2$. Applying Lemma~\ref{lem:compression} conditionally with $k = p - 1$, $d = L p - 1$, and $\eta = 1/20$, every fixed $L \ge 10^6$ satisfies $L \eta^2 / 256 - 2 \log 9 \ge 625 / 64 - 6 > 3$ and $L \eta^2 / 16 - 2 \log 5 \ge 625 / 4 - 4 > 150$. Thus with probability $1 - e^{-\Omega(p)}$,
+\begin{equation}\label{eq:perturb}
+\bigl\|M(X_H) - \diag(\alpha_m, \mu_h I_{p - 1})\bigr\|_\op \le \|b_m\| + \|C_m - \mu_h I_{p - 1}\|_\op \le \frac{1}{10}.
+\end{equation}
+
+Representing $h = g / \|g\|$ with $E_i = |g_i|^2 \sim \operatorname{Exp}(1)$ and $\bar{E}_m = m^{-1} \sum_{i = 1}^m E_i \to 1$, the Lipschitz continuity of $T$ and $m^{-1} \sum E_i^2 \to 2$ yield convergence in probability:
+\begin{align*}
+\mu_h &\longrightarrow \mu = \E[\min(E, 2)] = 1 - e^{-2}, \\
+\alpha_m &= \frac{m^{-1} \sum E_i T(E_i / \bar{E}_m)}{\bar{E}_m} \longrightarrow \alpha = \E[E \min(E, 2)] = 2 - 4 e^{-2}.
+\end{align*}
+The limiting gap is $g = \alpha - \mu = 1 - 3 e^{-2} > 1/2$ (as $e^2 > 1 + 2 + 2 + 4/3 > 6$). For any unit leading eigenvector $z$ of $M(X_H)$, testing $e_0$ together with~\eqref{eq:perturb} gives
+\[
+\alpha_m \le \lambda_{\max}(M(X_H)) \le \alpha_m |z_0|^2 + \mu_h(1 - |z_0|^2) + \frac{1}{10}.
+\]
+On the event $\{\alpha_m - \mu_h > 1/2\} \cap \text{\eqref{eq:perturb}}$ (whose probability tends to $1$), rearranging gives $1 - |z_0|^2 < 1/5$, hence $\rho(X_H) = |z_0|^2 > 4/5$ and $R(X_H) < 2/5$.
+\end{proof}
+
+\section{Computational illustrations and open questions}\label{sec:comp}
+
+Three companion Python scripts archived in the public repository verify the exact cycle representation, discrete moment identities, and Haar reference integrals (strictly as numerical illustrations, never replacing the asymptotic proofs above): \texttt{verify\_math.py} tests 140 explicit Fourier sensing instances ($3 \le p \le 64$, $1 \le L \le 16$), confirming the exact cycle identity $M(X) = I_p + a b A$ (maximum entry error $7.71 \times 10^{-15}$), Gram identity ($5.85 \times 10^{-15}$), amplitude-swap ambiguity, and support-deficit inequality~\eqref{eq:mass}, alongside exact enumeration over all fourth-root masks for $p \in \{3, 4, 5\}$ ($64, 256, 1024$ instances) and numerical integration of $\mu, \alpha, g$ to $10^{-12}$; \texttt{explore.py} and \texttt{audit.py} perform separate finite-dimensional checks of the transition curves and concentration exponents. Figure~\ref{fig:haar} compares the exact finite-$m$ intensity CDFs and reference spectral gaps for CDP and matched-Gram Haar designs at $L = 10^6, p = 3$ ($m = 3 \times 10^6$).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_cdp_vs_matched_haar_separation.pdf}
+\caption{Distinct intensity laws and spectral reference gaps despite identical Gram matrices $X^* X = X_H^* X_H = L I_p$ at $L = 10^6, p = 3$ ($a = \sqrt{3}/2, b = 1/2$). (a) Exact marginal CDFs and empirical samples, highlighting the clipped Haar atom of mass $e^{-2}$ at $2$. (b) CDP population levels $(1, 1 + a b)$ versus Haar conditional limits $(\mu, \alpha)$. (c) Reference gaps $a b \approx 0.4330$ and $g = 1 - 3 e^{-2} \approx 0.5940$ alongside realized spectral gaps.}
+\label{fig:haar}
+\end{figure}
+
+Three natural questions remain open: (1) characterizing the exact transition at the logarithmic critical scale $L \asymp \log p$ for the two-coordinate signal; (2) identifying the sharp Haar overlap limit under discontinuous/atomic clipping $T(q) = \min(q, 2)$ at smaller sampling ratios $L$; and (3) proving fixed-$L$ spectral universality for coded diffraction under explicit signal-delocalization or Gaussian-prior hypotheses.
+
+\FloatBarrier
+
+\section*{Acknowledgements and funding}
+
+This paper builds directly on the spectral phase-retrieval universality program surveyed by A.~Maleki et al.~\cite{survey} and the Haar spectral theory of R.~Dudeja, M.~Bakhshizadeh, J.~Ma, and A.~Maleki~\cite{haar,ep}. Prior analyses of phase-only ambiguities and structured designs appear in~\cite{kl,ks,linearized}. Related recovery and universality studies appear in~\cite{cdp,wf,gross} and~\cite{mm,luo,dls}, together with recent preprints~\cite{huangli,caistability,huangwang}. While coordinate-basis ambiguities for constant-modulus masks were previously known, the exact weighted-cycle reduction~\eqref{eq:cycle}, the fixed-$L$ and $o(\log p)$ zero-overlap theorem and logarithmic transition (Theorem~\ref{thm:cdp}), and the self-contained matched-Gram Haar separation under atomic clipping (Theorem~\ref{thm:separation}) are new contributions of this work. Research, literature checks, and computational verification were carried out by multiple AI agents, including Anthropic Claude, OpenAI Codex, and Google Gemini, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain Framework~\cite{BrainFramework}.
+
+This work was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, and by Heights Labs. It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits programme (credit 530550103).
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Both entities are acknowledged in the funding statement above.
+
+\section*{Data and code availability}
+
+The companion Zenodo record and public repository
+\url{https://github.com/yspennstate/coded-diffraction-spectral-obstruction}
+archive the LaTeX source, vector figures, and standalone Python verification scripts (\texttt{explore.py}, \texttt{audit.py}, and \texttt{verify\_math.py}). No external datasets were generated or analysed.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+This paper builds on the prior work of the human mathematicians cited in the references (including~\cite{survey,haar,ep} and~\cite{kl,linearized}), explicitly distinguishing existing literature results from the new contributions proved here. It was prepared during a multi-day, high-volume multi-agent research campaign (November--December 2026) under human oversight. The human author chose the problem, set the research agenda, guided the mathematical framing, and specified all research prompts, task specifications, and goals as author-directed instructions. Across the campaign, 2 coordinator sessions orchestrated 9 scoped worker sessions on this paper (within a parallel multi-machine campaign of over 100 agent sessions across 4 waves, including queued batch runs). These sessions spanned OpenAI Codex (model GPT-6.2), Anthropic Claude (Opus and Sonnet), and Google Gemini (Gemini 2.5 and Gemini 3.1 Pro).
+
+Work was decomposed into scoped subproblem briefs executed in parallel waves and reconciled through structured handoffs and shared research memory notes. Roles were separated by model family: OpenAI Codex sessions handled primary-source literature checks, proof drafting, counterexample and boundary-case analysis (including checking the $p = 2$ harmonic aliasing exclusion, the $L = 1$ flat-vector limit, and why~\cite[Theorem~1]{haar} cannot be invoked directly under atomic clipping), Python verification scripts, and vector figure generation; fresh isolated OpenAI Codex and Google Gemini sessions performed 3 adversarial cold-referee passes; and Anthropic Claude and Google Gemini sessions handled exposition revision, notation auditing, and LaTeX typesetting. Every AI output was treated as an untrusted candidate draft and accepted only after cross-checking. Cross-family disagreements were resolved by re-deriving contested steps from first principles, and invalid candidate shortcuts (such as assuming edge independence across the cycle or misapplying Davis--Kahan outside its hypotheses) were discarded during review. Bibliographic citations and external theorem numbers were checked against primary sources (published IEEE/ACHA/FoCM journal PDFs and public preprints), verifying external theorem hypotheses verbatim to prevent fabricated or mismatched citations.
+
+Agents directly executed Python verification scripts combining exact discrete-mask enumeration and floating-point spectral checks (tolerance $10^{-12}$, realized cycle and Gram discrepancies $< 8 \times 10^{-15}$) across 1484 cases covering finite parameter ranges ($n \le 512$, specifically $3 \le p \le 512$ and $1 \le L \le 64$, plus exact fourth-root enumerations on $p \in \{3, 4, 5\}$ and matched-Gram samples at $L = 10^6, p = 3$), re-deriving load-bearing numbers from scratch on small and boundary cases. No formal proof assistant was used for the proofs in this paper. All numerical checks and figures serve strictly as numerical evidence and not as a proof. The LaTeX manuscript, figures, notation table, and cross-references were compiled and checked for clean typesetting and layout, with all companion code preserved in the public archive above. Internal AI review does not constitute journal peer review or formal certification; every theorem is proved under its stated hypotheses, and open questions remain marked as open.
+
+The human author directed and authorized the final release of this paper, stands behind every mathematical claim, citation, and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{99}
+
+\bibitem{survey}
+A.~Maleki, S.~Sen, S.~Balakrishnan, V.~Zuber, C.~Gao, R.~Dudeja, C.~Thrampoulidis, A.~Zhang, W.~Su, J.~M.~Klusowski, P.-L.~Loh, and A.~Shojaie,
+\emph{High-dimensional statistics: reflections on progress and open problems},
+Section~4.5.3, arXiv:2605.05076, 2026.
+
+\bibitem{haar}
+R.~Dudeja, M.~Bakhshizadeh, J.~Ma, and A.~Maleki,
+\emph{Analysis of spectral methods for phase retrieval with random orthogonal matrices},
+IEEE Trans. Inform. Theory \textbf{66} (2020), no.~8, 5182--5203, arXiv:1903.02676.
+
+\bibitem{ep}
+J.~Ma, R.~Dudeja, J.~Xu, A.~Maleki, and X.~Wang,
+\emph{Spectral method for phase retrieval: an expectation propagation perspective},
+IEEE Trans. Inform. Theory \textbf{67} (2021), no.~2, 1332--1355, arXiv:1903.02505.
+
+\bibitem{linearized}
+R.~Dudeja and M.~Bakhshizadeh,
+\emph{Universality of linearized message passing for phase retrieval with structured sensing matrices},
+IEEE Trans. Inform. Theory \textbf{68} (2022), no.~11, 7545--7574, arXiv:2008.10503.
+
+\bibitem{gross}
+D.~Gross, F.~Krahmer, and R.~Kueng,
+\emph{Improved recovery guarantees for phase retrieval from coded diffraction patterns},
+Appl. Comput. Harmon. Anal. \textbf{42} (2017), no.~1, 37--64, arXiv:1402.6286.
+
+\bibitem{huangli}
+G.~Huang and S.~Li,
+\emph{PhaseLift for coded diffraction patterns: optimal sampling rate},
+arXiv:2608.02450, 2026.
+
+\bibitem{caistability}
+J.-F.~Cai, Z.~Jin, T.~Wu, and R.~Xia,
+\emph{Stable recovery and benign overparameterized landscapes for phase retrieval from coded diffraction patterns},
+arXiv:2609.30825, 2026.
+
+\bibitem{huangwang}
+M.~Huang and T.~Wang,
+\emph{The Gauss--Newton method for phase retrieval from coded diffraction patterns},
+arXiv:2610.18021, 2026.
+
+\bibitem{kl}
+F.~Krahmer and Y.-K.~Liu,
+\emph{Phase retrieval without small-ball probability assumptions},
+IEEE Trans. Inform. Theory \textbf{64} (2018), no.~1, 485--500, arXiv:1604.07281.
+
+\bibitem{ks}
+F.~Krahmer and D.~St\"oger,
+\emph{Complex phase retrieval from subgaussian measurements},
+J. Fourier Anal. Appl. \textbf{26} (2020), Art.~89, arXiv:1906.08385.
+
+\bibitem{wf}
+E.~J.~Cand\`es, X.~Li, and M.~Soltanolkotabi,
+\emph{Phase retrieval via Wirtinger flow: theory and algorithms},
+IEEE Trans. Inform. Theory \textbf{61} (2015), no.~4, 1985--2007, arXiv:1407.1065.
+
+\bibitem{cdp}
+E.~J.~Cand\`es, X.~Li, and M.~Soltanolkotabi,
+\emph{Phase retrieval from coded diffraction patterns},
+Appl. Comput. Harmon. Anal. \textbf{39} (2015), no.~2, 277--299, arXiv:1310.3240.
+
+\bibitem{mm}
+M.~Mondelli and A.~Montanari,
+\emph{Fundamental limits of weak recovery with applications to phase retrieval},
+Found. Comput. Math. \textbf{19} (2019), 703--737, arXiv:1708.05932v3.
+
+\bibitem{luo}
+W.~Luo, W.~Alghamdi, and Y.~M.~Lu,
+\emph{Optimal spectral initialization for signal recovery with applications to phase retrieval},
+IEEE Trans. Signal Process. \textbf{67} (2019), no.~9, 2347--2356, arXiv:1811.04420v1.
+
+\bibitem{dls}
+R.~Dudeja, Y.~M.~Lu, and S.~Sen,
+\emph{Universality of approximate message passing with semi-random matrices},
+arXiv:2204.04281v2, 2023.
+
+\bibitem{MathBrainRepo}
+Y.~Shmalo,
+\emph{Math Brain Public Repository},
+GitHub repository at commit \texttt{44fc2652c52c},
+\url{https://github.com/yspennstate/math-brain-public/tree/44fc2652c52c}, 2026.
+
+\bibitem{MathBrainPaper}
+Y.~Shmalo,
+\emph{Math Brain},
+Zenodo, \href{https://doi.org/10.5281/zenodo.24150837}{doi:10.5281/zenodo.24150837},
+\url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}, 2026.
+
+\bibitem{BrainFramework}
+Y.~Shmalo,
+\emph{Brain Framework Public Repository},
+GitHub repository at commit \texttt{adfee1819ee9},
+\url{https://github.com/yspennstate/brain-framework-public/tree/adfee1819ee9}, 2026.
+
+\end{thebibliography}
+
+\end{document}
