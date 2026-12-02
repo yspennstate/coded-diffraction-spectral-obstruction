@@ -1,6 +1,6 @@
 # A localized-signal obstruction to spectral universality for coded diffraction
 
-**Author:** Yitzchak Shmalo (Einstein Institute of Mathematics, The Hebrew University of Jerusalem)
+**Author:** Yitzchak Shmalo (Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem)
 
 ## Summary
 We prove a sharp logarithmic mask-count phase transition and matched-Gram separation from Haar sensing for spectral phase retrieval on a localized two-coordinate signal $\beta = a e_0 + b e_1$ ($a, b > 0$, $a^2 + b^2 = 1$) with bounded Lipschitz clipping $T(q) = \min(q, 2)$:
