@@ -11,7 +11,7 @@ We prove a sharp logarithmic mask-count phase transition and matched-Gram separa
 - **Matched-Gram Haar separation ($L \ge 10^6$):** $X_H^* X_H = X^* X = L I_p$ identically, yet $\mathbb{P}(\rho(X_H) \ge 4/5) \to 1$ while $\rho(X) \to 0$.
 
 ## Contents
-- `main.tex`, `main.pdf` — manuscript source and compiled PDF
+- `main.tex`, [`main.pdf`](main.pdf) — manuscript source and compiled PDF
 - `figures/` — three vector PDF figures
 - `explore.py`, `audit.py`, `verify_math.py` — standalone verification scripts (140 explicit Fourier instances, fourth-root enumerations, spectral gap integrals, and finite transition diagnostics)
 - `LICENSE`, `SHA256SUMS`
